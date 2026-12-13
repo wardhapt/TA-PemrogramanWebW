@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "secretlink-backend",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-12",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "secretlink_db",
+      "database_id": "373d184c-34ff-483b-8c78-c14b9ee0c8e9",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
