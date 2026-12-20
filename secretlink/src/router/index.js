@@ -5,7 +5,7 @@ import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import DashboardView from '../views/DashboardView.vue'
 import InboxView from '../views/InboxView.vue'
-import PublicMessageView from '../views/PublicMessageView.vue'
+import SendMessageView from '../views/SendMessageView.vue'
 
 const routes = [ // Berisi daftar alamat halaman
   {
@@ -30,7 +30,7 @@ const routes = [ // Berisi daftar alamat halaman
   },
   {
     path: '/u/:username', // parameter untuk nama pengguna pada link pribadi.
-    component: PublicMessageView
+    component: () => import('../views/SendMessageView.vue')
   }
 ]
 

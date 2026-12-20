@@ -1,21 +1,28 @@
 <script setup>
 import { ref } from 'vue' // Mengimpor ref untuk membuat variabel reaktif.
 import { useRouter } from 'vue-router' // Mengimpor router untuk berpindah halaman.
+import { login } from '../services/api' // Mengimpor fungsi login dari layanan API.
 
 const router = useRouter() // Menggunakan router untuk navigasi halaman.
 
 const username = ref('') // Menyimpan nilai username yang diinput pengguna.
 const password = ref('') // Menyimpan nilai password yang diinput pengguna.
+const errorMessage = ref('') // Menyimpan pesan kesalahan jika login gagal.
+const loading = ref(false) // Menyimpan status loading saat proses login berlangsung.
 
 // Fungsi untuk memproses login.
-function login() {
-  if (!username.value || !password.value) {
-    alert('Username dan password harus diisi!') // Menampilkan peringatan jika input kosong.
-    return // Menghentikan proses login.
-  }
+async function handleLogin() {
+  errorMessage.value = ''
+  loading.value = true
 
-  // Hanya simulasi login sementara pada frontend.
-  router.push('/dashboard') // Mengarahkan pengguna ke halaman Dashboard.
+  try {
+    await login(username.value, password.value) // Memanggil fungsi login dengan username dan password.
+    router.push('/dashboard') // Jika login berhasil, pengguna akan diarahkan ke halaman dashboard.
+  } catch (error) {
+    errorMessage.value = error.message // Menampilkan pesan kesalahan jika login gagal.
+  } finally {
+    loading.value = false // Menghentikan status loading setelah proses login selesai.
+  }
 }
 </script>
 
@@ -37,28 +44,30 @@ function login() {
         Masuk dan lihat pesan rahasiamu.
       </p>
 
-      <!-- Form login, menjalankan fungsi login tanpa me-refresh halaman -->
-      <form @submit.prevent="login">
+      <!-- Form login, menjalankan fungsi login tanpa merefresh halaman -->
+      <form @submit.prevent="handleLogin">
 
-        <!-- Label dan input username -->
-        <label>Username</label>
+        <!-- input username -->
         <input
           v-model="username"
           type="text"
-          placeholder="Masukkan username"
+          placeholder="Username"
+          required
         />
 
-        <!-- Label dan input password -->
-        <label>Password</label>
+        <!-- input password -->
         <input
           v-model="password"
           type="password"
           placeholder="Masukkan password"
+          required
         />
 
+        <p v-if="errorMessage">{{ errorMessage }}</p>
+
         <!-- Tombol untuk melakukan login -->
-        <button type="submit" class="primary-btn">
-          Login
+        <button  type="submit" :disabled="loading">
+          {{ loading ? 'Memproses...' : 'Masuk' }}
         </button>
       </form>
 

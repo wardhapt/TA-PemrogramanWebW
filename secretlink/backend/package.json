@@ -4,15 +4,12 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "db:create": "wrangler d1 create secretlink_db",
-    "db:migrate:local": "wrangler d1 migrations apply secretlink_db --local",
-    "db:migrate:remote": "wrangler d1 migrations apply secretlink_db --remote"
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "hono": "^4.0.0"
   },
   "devDependencies": {
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.0.0"
   }
 }

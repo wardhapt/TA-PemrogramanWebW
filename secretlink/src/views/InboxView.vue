@@ -1,38 +1,64 @@
+
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import {
+  getMessages,
+  deleteMessage
+} from '../services/api'
 
 const router = useRouter()
 
-// Menyimpan daftar pesan contoh.
-const messages = ref([
-  {
-    id: 1,
-    text: 'Semangat terus kuliahnya ya!',
-    date: 'Hari ini'
-  },
-  {
-    id: 2,
-    text: 'Menurutmu aku orangnya seperti apa?',
-    date: 'Kemarin'
-  },
-  {
-    id: 3,
-    text: 'Jangan lupa bahagia hari ini!',
-    date: 'Kemarin'
-  }
-])
+const messages = ref([])
+const errorMessage = ref('')
+const loading = ref(false)
+const selectedMessage = ref(null)
 
-// Fungsi untuk menghapus pesan.
-function deleteMessage(id) {
-  const yakin = confirm('Yakin ingin menghapus pesan ini?')
+async function loadMessages() {
+  loading.value = true
+  errorMessage.value = ''
 
-  if (yakin) {
-    messages.value = messages.value.filter(
-      message => message.id !== id
-    )
+  try {
+    const data = await getMessages()
+    messages.value = data.messages
+  } catch (error) {
+    errorMessage.value = error.message
+    router.push('/login')
+  } finally {
+    loading.value = false
   }
 }
+
+// Membuka detail pesan.
+function openMessage(message) {
+  selectedMessage.value = message
+}
+
+// Menutup detail pesan.
+function closeMessage() {
+  selectedMessage.value = null
+}
+
+// Menghapus pesan.
+async function handleDelete(id) {
+  const confirmed = confirm(
+    'Yakin ingin menghapus pesan ini?'
+  )
+
+  if (!confirmed) return
+
+  try {
+    await deleteMessage(id)
+
+    selectedMessage.value = null
+
+    await loadMessages()
+  } catch (error) {
+    errorMessage.value = error.message
+  }
+}
+
+onMounted(loadMessages)
 </script>
 
 <template>
@@ -44,7 +70,10 @@ function deleteMessage(id) {
         SecretLink
       </div>
 
-      <button class="logout" @click="router.push('/dashboard')">
+      <button
+        class="logout"
+        @click="router.push('/dashboard')"
+      >
         Kembali
       </button>
     </header>
@@ -61,14 +90,22 @@ function deleteMessage(id) {
         {{ messages.length }} pesan diterima
       </div>
 
-      <!-- Menampilkan informasi ketika Inbox kosong. -->
-      <div v-if="messages.length === 0" class="empty-state">
+      <p v-if="loading">Memuat pesan...</p>
+
+      <p v-if="errorMessage">
+        {{ errorMessage }}
+      </p>
+
+      <div
+        v-if="!loading && messages.length === 0"
+        class="empty-state"
+      >
         <div>📭</div>
         <h2>Belum ada pesan</h2>
         <p>Pesan yang masuk akan muncul di sini.</p>
       </div>
 
-      <!-- Menampilkan semua pesan. -->
+      <!-- Daftar pesan -->
       <div
         v-for="message in messages"
         :key="message.id"
@@ -77,20 +114,65 @@ function deleteMessage(id) {
 
         <div class="message-header">
           <span>💌 Anonymous</span>
-          <small>{{ message.date }}</small>
+          <small>{{ message.created_at }}</small>
         </div>
 
-        <p>{{ message.text }}</p>
+        <p>
+          {{ message.content }}
+        </p>
 
-        <!-- Tombol untuk menghapus pesan berdasarkan ID. -->
+        <button
+          class="view-btn"
+          @click="openMessage(message)"
+        >
+          Lihat pesan
+        </button>
+
         <button
           class="delete-btn"
-          @click="deleteMessage(message.id)"
+          @click="handleDelete(message.id)"
         >
           Hapus pesan
         </button>
+
       </div>
 
     </main>
+
+    <!-- Modal detail pesan -->
+    <div
+      v-if="selectedMessage"
+      class="modal-overlay"
+      @click.self="closeMessage"
+    >
+      <div class="message-modal">
+
+        <h2>Pesan Anonim 💌</h2>
+
+        <p class="message-date">
+          {{ selectedMessage.created_at }}
+        </p>
+
+        <div class="message-content">
+          {{ selectedMessage.content }}
+        </div>
+
+        <button
+          class="view-btn"
+          @click="closeMessage"
+        >
+          Kembali ke Inbox
+        </button>
+
+        <button
+          class="delete-btn"
+          @click="handleDelete(selectedMessage.id)"
+        >
+          Hapus pesan
+        </button>
+
+      </div>
+    </div>
+
   </div>
 </template>
