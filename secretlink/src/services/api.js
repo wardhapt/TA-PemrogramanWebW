@@ -1,7 +1,6 @@
-
 const API_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  'http://localhost:8787'
+  'https://secretlink-backend.wardhaputri10.workers.dev'
 
 function getToken() {
   return sessionStorage.getItem('secretlink_token')
