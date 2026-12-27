@@ -9,6 +9,7 @@ app.use(
   cors({
     origin: [
       'http://localhost:5173',
+      'https://secretlink.pages.dev',
       'https://secretlink-4oe.pages.dev'
     ],
     allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
@@ -51,7 +52,7 @@ async function hashPassword(password, saltHex = null) {
     {
       name: 'PBKDF2',
       salt,
-      iterations: 310000,
+      iterations: 100000,
       hash: 'SHA-256'
     },
     key,
