@@ -9,6 +9,7 @@ app.use(
   cors({
     origin: [
       'http://localhost:5173',
+      'https://secretlink.pages.dev',
       'https://secretlink-4oe.pages.dev'
     ],
     allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
