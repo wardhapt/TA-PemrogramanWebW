@@ -1,4 +1,3 @@
-
 import { createRouter, createWebHistory } from 'vue-router' // Membuat sistem navigasi, Membuat URL halaman lebih rapi
 
 import LoginView from '../views/LoginView.vue'
